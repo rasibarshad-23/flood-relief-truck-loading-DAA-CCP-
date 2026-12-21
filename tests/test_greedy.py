@@ -1,0 +1,72 @@
+
+import pytest
+from algorithms.greedy import greedy_loading
+
+
+
+def test_normal_loading():
+    items = [
+        {"name": "Food", "weight": 10, "value": 60},
+        {"name": "Medical Kits", "weight": 5, "value": 50},
+        {"name": "Blankets", "weight": 20, "value": 80},
+    ]
+
+    result = greedy_loading(items, 30)
+
+    assert result["total_weight"] == 15
+    assert result["total_value"] == 110
+    assert len(result["selected_items"]) == 2
+
+
+def test_empty_items():
+    result = greedy_loading([], 50)
+
+    assert result["selected_items"] == []
+    assert result["total_weight"] == 0
+    assert result["total_value"] == 0
+
+
+def test_zero_capacity():
+    items = [
+        {"name": "Food", "weight": 10, "value": 60}
+    ]
+
+    result = greedy_loading(items, 0)
+
+    assert result["selected_items"] == []
+    assert result["total_weight"] == 0
+
+
+def test_item_exceeding_capacity():
+    items = [
+        {"name": "Water", "weight": 60, "value": 100},
+        {"name": "Food", "weight": 10, "value": 40},
+    ]
+
+    result = greedy_loading(items, 20)
+
+    assert len(result["selected_items"]) == 1
+    assert result["selected_items"][0]["name"] == "Food"
+
+
+def test_negative_capacity():
+    with pytest.raises(ValueError):
+        greedy_loading([], -10)
+
+
+def test_invalid_item_weight():
+    items = [
+        {"name": "Food", "weight": 0, "value": 50}
+    ]
+
+    with pytest.raises(ValueError):
+        greedy_loading(items, 50)
+
+
+def test_negative_item_value():
+    items = [
+        {"name": "Food", "weight": 10, "value": -5}
+    ]
+
+    with pytest.raises(ValueError):
+        greedy_loading(items, 50)
