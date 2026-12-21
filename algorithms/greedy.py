@@ -1,14 +1,13 @@
 
+from functools import cmp_to_key
+
+
 def greedy_loading(items, capacity):
     """
-    Select relief items using the Greedy approach.
+    Greedy 0/1 Knapsack algorithm.
 
-    Each item must contain:
-    - name: Item name
-    - weight: Item weight
-    - value: Item priority/value
-
-    Returns selected items, total weight, and total value.
+    Operation count includes sorting comparisons
+    and capacity checks.
     """
 
     if capacity < 0:
@@ -20,19 +19,33 @@ def greedy_loading(items, capacity):
         if item["value"] < 0:
             raise ValueError("Item value cannot be negative.")
 
-    # Calculate value-to-weight ratio
+    operation_count = 0
+
+    def compare_items(a, b):
+        nonlocal operation_count
+        operation_count += 1
+
+        ratio_a = a["value"] / a["weight"]
+        ratio_b = b["value"] / b["weight"]
+
+        if ratio_a > ratio_b:
+            return -1
+        if ratio_a < ratio_b:
+            return 1
+        return 0
+
     sorted_items = sorted(
         items,
-        key=lambda item: item["value"] / item["weight"],
-        reverse=True
+        key=cmp_to_key(compare_items)
     )
 
     selected_items = []
     total_weight = 0
     total_value = 0
 
-    # Select items according to available capacity
     for item in sorted_items:
+        operation_count += 1
+
         if total_weight + item["weight"] <= capacity:
             selected_items.append(item)
             total_weight += item["weight"]
@@ -41,5 +54,6 @@ def greedy_loading(items, capacity):
     return {
         "selected_items": selected_items,
         "total_weight": total_weight,
-        "total_value": total_value
+        "total_value": total_value,
+        "operation_count": operation_count
     }

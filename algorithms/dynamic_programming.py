@@ -1,11 +1,9 @@
 
 def dynamic_programming_loading(items, capacity):
     """
-    Solve the 0/1 Knapsack problem using Dynamic Programming.
+    Solve 0/1 Knapsack using Dynamic Programming.
 
-    Each item can either be selected completely or not selected.
-
-    Returns selected items, total weight, and total value.
+    Operation count represents the number of DP states evaluated.
     """
 
     if capacity < 0:
@@ -19,27 +17,28 @@ def dynamic_programming_loading(items, capacity):
 
     n = len(items)
 
-    # Create DP table
     dp = [[0 for _ in range(capacity + 1)] for _ in range(n + 1)]
 
-    # Build the table
+    operation_count = 0
+
+    # Build DP table
     for i in range(1, n + 1):
         weight = items[i - 1]["weight"]
         value = items[i - 1]["value"]
 
         for current_capacity in range(capacity + 1):
 
-            # Do not select the current item
+            operation_count += 1
+
             dp[i][current_capacity] = dp[i - 1][current_capacity]
 
-            # Select the item if capacity allows
             if weight <= current_capacity:
                 dp[i][current_capacity] = max(
                     dp[i][current_capacity],
                     value + dp[i - 1][current_capacity - weight]
                 )
 
-    # Backtrack to find selected items
+    # Backtrack to identify selected items
     selected_items = []
     current_capacity = capacity
 
@@ -56,5 +55,6 @@ def dynamic_programming_loading(items, capacity):
     return {
         "selected_items": selected_items,
         "total_weight": total_weight,
-        "total_value": total_value
+        "total_value": total_value,
+        "operation_count": operation_count
     }
