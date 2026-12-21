@@ -1,0 +1,13 @@
+algorithm,input_size,capacity,execution_time_ms,operation_count,total_weight,total_value
+Greedy,10,100,0.0426,35,95,399
+Dynamic Programming,10,100,0.7296,1010,95,399
+Greedy,20,200,0.0384,83,186,804
+Dynamic Programming,20,200,1.2413,4020,186,804
+Greedy,40,400,0.0832,201,392,1852
+Dynamic Programming,40,400,5.3441,16040,392,1852
+Greedy,60,600,0.1399,337,596,2748
+Dynamic Programming,60,600,14.0604,36060,599,2749
+Greedy,80,800,0.1996,487,792,4053
+Dynamic Programming,80,800,25.3514,64080,800,4060
+Greedy,100,1000,0.6216,637,997,5222
+Dynamic Programming,100,1000,49.5118,100100,1000,5223
