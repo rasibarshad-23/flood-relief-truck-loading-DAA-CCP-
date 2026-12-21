@@ -432,3 +432,57 @@ The tests help verify algorithm behavior and application-related functionality.
   <br />
   <sub>Optimizing Relief. Supporting Communities.</sub>
 </p>
+
+---
+
+## Extended DAA Evaluation and Correctness Validation
+
+ReliefOps includes **Brute Force** as an exact baseline alongside Greedy and Dynamic Programming.
+
+| Approach | Purpose | Time Complexity | Guarantee |
+|---|---|---:|---|
+| Brute Force | Enumerates include/exclude choices | \(O(2^n)\) | Exact |
+| Greedy | Sorts by value-to-weight ratio | \(O(n \log n)\) | Heuristic |
+| Dynamic Programming | Evaluates item/capacity states | \(O(nW)\) | Exact |
+
+### Why Dynamic Programming is the selected solution
+
+For 0/1 Knapsack, Dynamic Programming evaluates both choices for each item: include it or exclude it. The recurrence is:
+
+\[
+DP[i][c] = \max(DP[i-1][c],\; v_i + DP[i-1][c-w_i])
+\]
+
+when \(w_i \le c\), otherwise \(DP[i][c] = DP[i-1][c]\).
+
+It returns an optimal value. Its \(O(nW)\) running time is pseudo-polynomial because it depends on numeric capacity \(W\), not only on the number of items.
+
+Greedy is faster for large inputs but is not guaranteed to be optimal for 0/1 Knapsack. Brute Force is exact but grows exponentially, so it validates small instances rather than benchmarking large datasets.
+
+### Correctness validation
+
+`analysis/validation.py` generates reproducible small random instances and checks that Dynamic Programming and Brute Force return the same optimal value. Automated tests cover empty input, zero capacity, a single item, invalid weights/values, and a counterexample where Greedy is suboptimal.
+
+### Empirical benchmark methodology
+
+Run:
+
+```bash
+python -m analysis.benchmark
+```
+
+The benchmark measures \(n=100, 1000, 10000\), uses fixed capacity \(W=100\) to control the DP capacity dimension, and records the median of three timed runs. It generates three input orders: ratio-sorted (best for the sorting stage), randomized (average-style), and alternating high/low ratios (stress order intended to disrupt natural sorted runs). The stress order is an empirical test case, not a proof of the formal worst case.
+
+The CSV records algorithm, input order, input size, capacity, median execution time, operation count, selected weight/value, repeat count, and timing statistic. Timings depend on the machine and system load.
+
+Generate updated charts with:
+
+```bash
+python -m analysis.visualization
+```
+
+### Complexity interpretation
+
+- Greedy: \(O(n \log n)\) time for comparison sorting; recorded comparison count depends on input order and Python's adaptive sorting behavior.
+- Dynamic Programming: \(O(nW)\) time and \(O(nW)\) table space in this implementation. At fixed \(W\), measured work grows approximately linearly with \(n\).
+- Brute Force: \(O(2^n)\) time in the worst case and \(O(n)\) recursion/selection space. It is deliberately limited to small validation inputs.

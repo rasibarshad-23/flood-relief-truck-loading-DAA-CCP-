@@ -1,12 +1,13 @@
-
 import streamlit as st
 import streamlit.components.v1 as components
 import pandas as pd
 from pathlib import Path
 import html
+import base64
 
 from algorithms.greedy import greedy_loading
 from algorithms.dynamic_programming import dynamic_programming_loading
+from algorithms.brute_force import brute_force_loading
 
 
 # =========================================================
@@ -15,7 +16,7 @@ from algorithms.dynamic_programming import dynamic_programming_loading
 
 st.set_page_config(
     page_title="ReliefOps | Flood Relief Management",
-    page_icon="🚚",
+    page_icon="🚛",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -691,6 +692,210 @@ st.markdown(
             margin-top: 26px;
         }
     }
+
+    /* Alerts: override Streamlit's inner dark fill */
+    [data-testid="stAlertContainer"],
+    [data-testid="stAlert"] [data-baseweb="notification"] {
+        background: var(--light-blue) !important;
+        color: var(--navy) !important;
+    }
+    [data-testid="stAlert"] { margin: 8px 0 14px 0; padding: 0 !important; overflow: hidden; }
+
+    .outcome-result {
+        margin-top: 18px;
+        padding: 18px 20px;
+        background: var(--light-blue);
+        border: 1px solid var(--pale-blue);
+        border-radius: 12px;
+    }
+    .outcome-label { color: var(--navy); font-size: 14px; font-weight: 600; }
+    .outcome-value {
+        color: var(--blue);
+        font-family: 'Manrope', sans-serif;
+        font-size: 36px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        margin-top: 4px;
+    }
+
+    [data-testid="stSidebar"] .stButton button {
+        justify-content: flex-start;
+        border-radius: 10px;
+        transition: background-color 0.15s ease;
+    }
+    .stButton button:focus-visible {
+        outline: 3px solid #60A5FA !important;
+        outline-offset: 2px;
+    }
+    .metric-value { font-variant-numeric: tabular-nums; }
+
+    /* -----------------------------------------------------
+       MOTION AND POLISH
+    ----------------------------------------------------- */
+    @keyframes rise { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+    @keyframes drive { 0%, 100% { translate: 0 0; } 50% { translate: 10px -3px; } }
+    @keyframes fill { from { width: 0; } }
+
+    .hero, .page-title, .page-description { animation: rise 0.45s ease-out both; }
+    .metric-card, .algorithm-card, .panel { animation: rise 0.5s ease-out both; }
+    [data-testid="stColumn"]:nth-child(2) .metric-card { animation-delay: 0.07s; }
+    [data-testid="stColumn"]:nth-child(3) .metric-card { animation-delay: 0.14s; }
+    [data-testid="stColumn"]:nth-child(4) .metric-card { animation-delay: 0.21s; }
+
+    .hero-truck { animation: drive 3.2s ease-in-out infinite; }
+    .capacity-fill { animation: fill 0.9s ease-out; }
+
+    .algorithm-card, .panel {
+        transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+    .algorithm-card:hover, .panel:hover {
+        transform: translateY(-2px);
+        border-color: #93C5FD;
+        box-shadow: 0 10px 26px rgba(16, 42, 67, 0.09);
+    }
+    .metric-card:hover { border-color: #93C5FD; }
+
+    .stButton button {
+        border-radius: 10px;
+        font-weight: 600;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .stButton button:hover { box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22); }
+    .stButton button:active { transform: scale(0.98); }
+    [data-testid="stSidebar"] .stButton button:hover { transform: translateX(4px); }
+
+    [data-testid="stExpander"] { transition: border-color 0.2s ease; }
+    [data-testid="stExpander"]:hover { border-color: #93C5FD !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    /* -----------------------------------------------------
+       INPUTS, DROPDOWNS, TAGS AND MAIN BUTTONS
+    ----------------------------------------------------- */
+    [data-testid="stMain"] [data-baseweb="input"],
+    [data-testid="stMain"] [data-baseweb="base-input"],
+    [data-testid="stMain"] [data-baseweb="select"] > div,
+    [data-testid="stMain"] [data-testid="stNumberInputContainer"] {
+        background: #FFFFFF !important;
+        border-color: #CBDCF0 !important;
+        border-radius: 11px !important;
+        color: #102A43 !important;
+    }
+    [data-testid="stMain"] [data-baseweb="input"]:focus-within,
+    [data-testid="stMain"] [data-baseweb="select"] > div:focus-within,
+    [data-testid="stMain"] [data-testid="stNumberInputContainer"]:focus-within {
+        border-color: #2563EB !important;
+        box-shadow: 0 0 0 3px #DBEAFE !important;
+    }
+    [data-testid="stMain"] input,
+    [data-testid="stMain"] [data-baseweb="select"] div {
+        color: #102A43 !important;
+        -webkit-text-fill-color: #102A43;
+    }
+    [data-testid="stMain"] input::placeholder {
+        color: #94A3B8 !important;
+        -webkit-text-fill-color: #94A3B8;
+    }
+    [data-testid="stMain"] svg { color: #2563EB; }
+
+    [data-testid="stNumberInputStepUp"], [data-testid="stNumberInputStepDown"] {
+        background: #EFF6FF !important;
+        color: #1D4ED8 !important;
+    }
+    [data-testid="stNumberInputStepUp"]:hover, [data-testid="stNumberInputStepDown"]:hover {
+        background: #DBEAFE !important;
+    }
+
+    /* Selected items as soft blue pills */
+    [data-baseweb="tag"] {
+        background: #DBEAFE !important;
+        border: 1px solid #93C5FD !important;
+        border-radius: 999px !important;
+    }
+    [data-baseweb="tag"] span, [data-baseweb="tag"] svg {
+        color: #1E3A8A !important;
+        -webkit-text-fill-color: #1E3A8A;
+        fill: #1E3A8A;
+    }
+
+    /* Dropdown menu */
+    [data-baseweb="popover"] ul, [role="listbox"] { background: #FFFFFF !important; }
+    [role="option"], [role="option"] * { color: #102A43 !important; }
+    [role="option"]:hover, [role="option"][aria-selected="true"] { background: #EFF6FF !important; }
+
+    [data-testid="stForm"] {
+        background: #FFFFFF;
+        border: 1px solid #DFE8F2 !important;
+        border-radius: 16px !important;
+        box-shadow: 0 6px 20px rgba(16, 42, 67, 0.06);
+        padding: 22px;
+    }
+
+    [data-testid="stMain"] .stButton button,
+    [data-testid="stFormSubmitButton"] button {
+        background: linear-gradient(135deg, #1D4ED8, #3B82F6) !important;
+        border: 0 !important;
+        border-radius: 11px !important;
+        min-height: 46px;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+    }
+    [data-testid="stMain"] .stButton button *,
+    [data-testid="stFormSubmitButton"] button * {
+        color: #FFFFFF !important;
+        font-weight: 700 !important;
+    }
+    [data-testid="stMain"] .stButton button:hover,
+    [data-testid="stFormSubmitButton"] button:hover {
+        filter: brightness(1.08);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.32);
+    }
+
+    .hero-emblem { width: 190px; max-width: 30%; height: auto; }
+    .hero-kicker { color: #FBBF24 !important; }
+    .hero {
+        background: radial-gradient(circle at 85% 50%, rgba(96,165,250,0.35), transparent 45%),
+                    linear-gradient(120deg, #0B1F33, #12395F 60%, #1D4ED8) !important;
+        box-shadow: 0 14px 34px rgba(16, 42, 67, 0.22);
+    }
+    .metric-card { border-top: 3px solid #2563EB; }
+
+    /* Sidebar capacity control */
+    [data-testid="stSidebar"] [data-testid="stNumberInputContainer"] {
+        background: #FFFFFF !important;
+        border: 2px solid #3B82F6 !important;
+        border-radius: 12px !important;
+        overflow: hidden;
+        height: 48px;
+    }
+    [data-testid="stSidebar"] [data-testid="stNumberInputContainer"] [data-baseweb="input"],
+    [data-testid="stSidebar"] [data-testid="stNumberInputContainer"] [data-baseweb="base-input"] {
+        background: #FFFFFF !important;
+        border: 0 !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stNumberInputContainer"] input {
+        background: #FFFFFF !important;
+        color: #102A43 !important;
+        -webkit-text-fill-color: #102A43;
+        font-size: 18px;
+        font-weight: 700;
+    }
+    [data-testid="stSidebar"] [data-testid="stNumberInputStepDown"],
+    [data-testid="stSidebar"] [data-testid="stNumberInputStepUp"] {
+        background: #2563EB !important;
+        color: #FFFFFF !important;
+        border-left: 1px solid #93C5FD !important;
+        width: 44px;
+    }
+    [data-testid="stSidebar"] [data-testid="stNumberInputStepDown"]:hover,
+    [data-testid="stSidebar"] [data-testid="stNumberInputStepUp"]:hover {
+        background: #1D4ED8 !important;
+    }
+    [data-testid="stSidebar"] [data-testid^="stNumberInputStep"] svg {
+        color: #FFFFFF !important;
+        fill: #FFFFFF !important;
+    }
     </style>
     """,
     unsafe_allow_html=True
@@ -700,6 +905,20 @@ st.markdown(
 # =========================================================
 # HELPER FUNCTIONS
 # =========================================================
+
+EMBLEM_SVG = (
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' "
+    "stroke='#FFFFFF' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'>"
+    "<circle cx='60' cy='60' r='56' stroke-opacity='.25'/>"
+    "<path d='M24 40h46v34H24zM70 50h15l12 13v11H70'/>"
+    "<path d='M38 49h18v16H38zM47 49v7' stroke='#FBBF24'/>"
+    "<circle cx='40' cy='76' r='7' fill='#12395F'/><circle cx='82' cy='76' r='7' fill='#12395F'/>"
+    "<path d='M26 89q8.5-7 17 0t17 0 17 0 17 0' stroke='#93C5FD'/>"
+    "<path d='M38 100q7.3-6 14.7 0t14.6 0 14.7 0' stroke='#93C5FD' stroke-opacity='.6'/>"
+    "</svg>"
+)
+EMBLEM_URI = "data:image/svg+xml;base64," + base64.b64encode(EMBLEM_SVG.encode()).decode()
+
 
 def render_html(content):
     st.markdown(content, unsafe_allow_html=True)
@@ -731,6 +950,22 @@ def get_algorithm_results():
     dp_result = dynamic_programming_loading(items, capacity)
 
     return greedy_result, dp_result
+
+
+def algorithm_chart_colors(columns):
+    """Return consistent theme colors for the algorithm chart series."""
+    palette = {
+        "greedy": DARK_BLUE,
+        "dynamic programming": "#60A5FA",
+        "dynamic_programming": "#60A5FA",
+        "brute force": "#93C5FD",
+        "brute_force": "#93C5FD",
+    }
+
+    return [
+        palette.get(str(name).strip().lower(), BLUE)
+        for name in columns
+    ]
 
 
 def themed_table(data, height=None):
@@ -918,7 +1153,7 @@ with st.sidebar:
     render_html(
         """
         <div style="padding:14px 2px 25px 2px;">
-            <div style="font-size:30px;">🚚</div>
+            <img alt="" width="54" src="__EMBLEM__">
             <div style="font-family:Manrope,sans-serif;
                         font-size:25px;font-weight:800;color:white;">
                 ReliefOps
@@ -933,7 +1168,7 @@ with st.sidebar:
                     font-weight:800;color:#8EACC8;margin-bottom:13px;">
             MAIN MENU
         </div>
-        """
+        """.replace("__EMBLEM__", EMBLEM_URI)
     )
 
     pages = [
@@ -944,23 +1179,37 @@ with st.sidebar:
     ]
 
     page_icons = {
-        "Dashboard": "▦",
-        "Relief Inventory": "▤",
-        "Algorithm Results": "⌁",
-        "Performance Analytics": "▥"
+        "Dashboard": ":material/dashboard:",
+        "Relief Inventory": ":material/inventory_2:",
+        "Algorithm Results": ":material/local_shipping:",
+        "Performance Analytics": ":material/monitoring:"
     }
 
     for page_name in pages:
-        button_label = f"{page_icons[page_name]}   {page_name}"
-
         if st.button(
-            button_label,
+            page_name,
+            icon=page_icons[page_name],
             key=f"nav_{page_name}",
             use_container_width=True
         ):
             st.session_state["page"] = page_name
             st.session_state["scroll_to_top"] = True
             st.rerun()
+
+    active_key = "nav_" + st.session_state["page"].replace(" ", "-")
+    st.markdown(
+        f"""<style>
+        [data-testid="stSidebar"] .st-key-{active_key} button {{
+            background: #1D4ED8 !important;
+            border-color: #60A5FA !important;
+            box-shadow: inset 4px 0 0 #FBBF24;
+        }}
+        [data-testid="stSidebar"] .st-key-{active_key} button * {{
+            color: #FFFFFF !important;
+        }}
+        </style>""",
+        unsafe_allow_html=True
+    )
 
     st.markdown("---")
 
@@ -989,19 +1238,6 @@ with st.sidebar:
 
     render_html(
         """
-        <div style="font-size:10px;letter-spacing:1.5px;
-                    font-weight:800;color:#8EACC8;margin-bottom:13px;">
-            SYSTEM STATUS
-        </div>
-        <div style="background:#173B5C;border:1px solid #315575;
-                    padding:15px;border-radius:11px;">
-            <div style="color:#FFFFFF;font-size:13px;font-weight:700;">
-                ● Online and ready
-            </div>
-            <div style="color:#BBD0E3;font-size:11px;margin-top:8px;">
-                Emergency Relief Optimization
-            </div>
-        </div>
         <div style="color:#8EACC8;font-size:10px;
                     margin-top:28px;line-height:1.9;">
             DESIGN & ANALYSIS OF ALGORITHMS<br>
@@ -1017,63 +1253,27 @@ with st.sidebar:
 
 if st.session_state["scroll_to_top"]:
 
+    # A new number each time makes the browser run the script again
+    st.session_state["scroll_count"] = st.session_state.get("scroll_count", 0) + 1
+
     components.html(
         """
         <script>
+        // navigation __COUNT__
         function scrollMainPageToTop() {
-            try {
-                const parentWindow = window.parent;
-                const parentDocument = parentWindow.document;
-
-                const mainContainer = parentDocument.querySelector(
-                    '[data-testid="stAppViewContainer"]'
-                );
-
-                const mainSection = parentDocument.querySelector(
-                    'section.main'
-                );
-
-                if (mainContainer) {
-                    mainContainer.scrollTo({
-                        top: 0,
-                        left: 0,
-                        behavior: 'instant'
-                    });
-                }
-
-                if (mainSection) {
-                    mainSection.scrollTo({
-                        top: 0,
-                        left: 0,
-                        behavior: 'instant'
-                    });
-                }
-
-                parentWindow.scrollTo({
-                    top: 0,
-                    left: 0,
-                    behavior: 'instant'
-                });
-
-                parentDocument.documentElement.scrollTop = 0;
-                parentDocument.body.scrollTop = 0;
-
-            } catch (error) {
-                window.parent.scrollTo(0, 0);
-            }
+            const doc = window.parent.document;
+            doc.querySelectorAll(
+                '[data-testid="stMain"], [data-testid="stAppViewContainer"], '
+                + '[data-testid="stMainBlockContainer"], section.main'
+            ).forEach((el) => { el.scrollTop = 0; });
+            doc.documentElement.scrollTop = 0;
+            doc.body.scrollTop = 0;
         }
-
-        scrollMainPageToTop();
-
-        requestAnimationFrame(() => {
-            scrollMainPageToTop();
-            requestAnimationFrame(scrollMainPageToTop);
-        });
-
-        setTimeout(scrollMainPageToTop, 150);
-        setTimeout(scrollMainPageToTop, 350);
+        [0, 50, 150, 350, 700].forEach(
+            (delay) => setTimeout(scrollMainPageToTop, delay)
+        );
         </script>
-        """,
+        """.replace("__COUNT__", str(st.session_state["scroll_count"])),
         height=1,
         scrolling=False
     )
@@ -1124,9 +1324,9 @@ if current_page == "Dashboard":
                     capacity using algorithmic optimization.
                 </div>
             </div>
-            <div class="hero-truck">🚚</div>
+            <img class="hero-emblem" alt="" src="__EMBLEM__">
         </div>
-        """
+        """.replace("__EMBLEM__", EMBLEM_URI)
     )
 
     c1, c2, c3, c4 = st.columns(4, gap="large")
@@ -1225,10 +1425,10 @@ if current_page == "Dashboard":
 
     section_heading(
         "Optimization Methods",
-        "Compare the two algorithms used by ReliefOps."
+        "Compare the three algorithms used by ReliefOps."
     )
 
-    a, b = st.columns(2, gap="large")
+    a, b, c = st.columns(3, gap="large")
 
     with a:
         render_html(
@@ -1257,6 +1457,23 @@ if current_page == "Dashboard":
                     optimal 0/1 Knapsack solution.
                     <br><br>
                     <b>Time Complexity:</b> O(nW)
+                </div>
+            </div>
+            """
+        )
+
+    with c:
+        render_html(
+            """
+            <div class="algorithm-card">
+                <div class="algorithm-label">EXACT BASELINE</div>
+                <div class="algorithm-name">Brute Force</div>
+                <div class="algorithm-description">
+                    Checks every possible include/exclude combination
+                    to find the exact optimal solution. Best suited
+                    to small input sizes.
+                    <br><br>
+                    <b>Time Complexity:</b> O(2<sup>n</sup>)
                 </div>
             </div>
             """
@@ -1303,14 +1520,50 @@ elif current_page == "Relief Inventory":
         "All supplies currently available for truck loading."
     )
 
-    inventory_df = pd.DataFrame(items)
-    inventory_df = inventory_df.rename(columns={
-        "name": "Supply Item",
-        "weight": "Weight (kg)",
-        "value": "Value"
-    })
+    st.caption("Double-click any cell to edit it, then press Save Changes.")
 
-    themed_table(inventory_df)
+    if st.session_state.pop("inventory_saved", False):
+        st.success("Inventory updated.")
+
+    edited_df = st.data_editor(
+        pd.DataFrame(items, columns=["name", "weight", "value"]),
+        column_config={
+            "name": st.column_config.TextColumn("Supply Item", required=True),
+            "weight": st.column_config.NumberColumn(
+                "Weight (kg)", min_value=1, step=1, required=True
+            ),
+            "value": st.column_config.NumberColumn(
+                "Value", min_value=1, step=1, required=True
+            ),
+        },
+        hide_index=True,
+        num_rows="fixed",
+        use_container_width=True,
+        key=f"inventory_editor_{hash(str(items))}",
+    )
+
+    if st.button("Save Changes", key="save_inventory"):
+        rows = edited_df.to_dict("records")
+        names = [
+            "" if pd.isna(row["name"]) else str(row["name"]).strip()
+            for row in rows
+        ]
+
+        if not all(names):
+            st.error("Every supply needs a name.")
+        elif len({name.lower() for name in names}) != len(names):
+            st.error("Supply names must be unique.")
+        elif any(pd.isna(row["weight"]) or pd.isna(row["value"]) for row in rows):
+            st.error("Every supply needs a weight and a value.")
+        else:
+            # Update in place so any other item fields are kept
+            st.session_state["relief_items"] = [
+                {**old, "name": name,
+                 "weight": int(row["weight"]), "value": int(row["value"])}
+                for old, row, name in zip(items, rows, names)
+            ]
+            st.session_state["inventory_saved"] = True
+            st.rerun()
 
     section_heading(
         "Add New Supply",
@@ -1416,7 +1669,7 @@ elif current_page == "Algorithm Results":
     page_heading(
         "ALGORITHM COMPARISON",
         "Optimization Results",
-        "Compare Greedy and Dynamic Programming solutions for the current truck capacity."
+        "Compare Greedy, Dynamic Programming and Brute Force solutions for the current truck capacity."
     )
 
     c1, c2, c3 = st.columns(3, gap="large")
@@ -1469,6 +1722,27 @@ elif current_page == "Algorithm Results":
     st.markdown("---")
 
     section_heading(
+        "Brute Force Exact Baseline",
+        "Exhaustively checks include/exclude choices. Practical only for small item counts."
+    )
+
+    brute_result = None
+    if len(items) <= 16:
+        brute_result = brute_force_loading(items, capacity)
+        show_algorithm_result("Brute Force", brute_result, "O(2^n)")
+        if brute_result["total_value"] == dp_result["total_value"]:
+            st.success("Correctness check passed: Brute Force and Dynamic Programming agree on the optimal value.")
+        else:
+            st.error("Correctness check failed: the exact algorithms returned different values.")
+    else:
+        st.info(
+            f"Brute Force is disabled for {len(items)} items because its running time grows exponentially. "
+            "Use the small-instance automated validation instead."
+        )
+
+    st.markdown("---")
+
+    section_heading(
         "Algorithm Comparison",
         "Compare the resulting value, weight and operation count."
     )
@@ -1488,19 +1762,43 @@ elif current_page == "Algorithm Results":
         }
     ])
 
+    if brute_result is not None:
+        comparison_df = pd.concat(
+            [
+                comparison_df,
+                pd.DataFrame([{
+                    "Algorithm": "Brute Force",
+                    "Total Value": brute_result.get("total_value", 0),
+                    "Total Weight (kg)": brute_result.get("total_weight", 0),
+                    "Operations": brute_result.get("operation_count", 0)
+                }])
+            ],
+            ignore_index=True
+        )
+
     themed_table(comparison_df)
 
-    if dp_result.get("total_value", 0) >= greedy_result.get("total_value", 0):
+    greedy_value = greedy_result.get("total_value", 0)
+    dp_value = dp_result.get("total_value", 0)
+    if greedy_value > 0:
+        improvement = ((dp_value - greedy_value) / greedy_value) * 100
+        difference_text = f"{improvement:+.2f}%"
+    else:
+        difference_text = "Not defined (Greedy value is zero)"
+
+    if dp_value >= greedy_value:
 
         render_html(
-            """
-            <div class="panel">
-                <div class="panel-title">
-                    Optimization Outcome
-                </div>
+            f"""
+            <div class="panel outcome">
+                <div class="panel-title">Optimization Outcome</div>
                 <div class="panel-subtitle">
                     Dynamic Programming provides the optimal solution
                     for the current 0/1 Knapsack problem.
+                </div>
+                <div class="outcome-result">
+                    <div class="outcome-label">DP value difference compared with Greedy</div>
+                    <div class="outcome-value">{difference_text}</div>
                 </div>
             </div>
             """
@@ -1655,7 +1953,7 @@ elif current_page == "Performance Analytics":
 
                 st.line_chart(
                     execution_chart,
-                    color=["#1D4ED8", "#60A5FA"],
+                    color=algorithm_chart_colors(execution_chart.columns),
                     use_container_width=True
                 )
 
@@ -1677,7 +1975,7 @@ elif current_page == "Performance Analytics":
 
                 st.line_chart(
                     operations_chart,
-                    color=["#1D4ED8", "#60A5FA"],
+                    color=algorithm_chart_colors(operations_chart.columns),
                     use_container_width=True
                 )
 
@@ -1699,7 +1997,7 @@ elif current_page == "Performance Analytics":
 
                 st.line_chart(
                     value_chart,
-                    color=["#1D4ED8", "#60A5FA"],
+                    color=algorithm_chart_colors(value_chart.columns),
                     use_container_width=True
                 )
 
@@ -1709,14 +2007,31 @@ elif current_page == "Performance Analytics":
                 )
 
                 graph_files = [
-                    ("Execution Time", "execution_time.png"),
-                    ("Operation Counts", "operation_counts.png"),
-                    ("Solution Value", "solution_value.png")
+                    (
+                        "Execution Time",
+                        "execution-time-comparison.png",
+                        "execution_time.png"
+                    ),
+                    (
+                        "Operation Counts",
+                        "operation-count-comparison.png",
+                        "operation_counts.png"
+                    ),
+                    (
+                        "Solution Value",
+                        "solution-value-comparison.png",
+                        "solution_value.png"
+                    )
                 ]
 
-                for graph_title, graph_filename in graph_files:
+                for graph_title, comparison_filename, original_filename in graph_files:
 
-                    graph_path = ASSETS_DIR / graph_filename
+                    graph_path = ASSETS_DIR / comparison_filename
+
+                    # Fall back to the original graph if a comparison graph
+                    # has not been generated yet.
+                    if not graph_path.exists():
+                        graph_path = ASSETS_DIR / original_filename
 
                     if graph_path.exists():
 
