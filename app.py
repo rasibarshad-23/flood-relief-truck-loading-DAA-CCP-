@@ -1726,6 +1726,35 @@ elif current_page == "Algorithm Results":
         "Exhaustively checks include/exclude choices. Practical only for small item counts."
     )
 
+    # Intermediate states: the DP table and the traceback decisions
+    with st.expander("Show DP table and traceback (intermediate states)"):
+        if not items or len(items) > 30 or capacity > 200:
+            st.info("The table is shown for 1 to 30 items and capacity up to 200 kg.")
+        else:
+            table = [[0] * (capacity + 1)]
+            for item in items:
+                prev = table[-1]
+                table.append([
+                    max(prev[c], item["value"] + prev[c - item["weight"]])
+                    if item["weight"] <= c else prev[c]
+                    for c in range(capacity + 1)
+                ])
+            st.caption("Rows: items considered so far. Columns: capacity in kg.")
+            st.dataframe(pd.DataFrame(
+                table,
+                index=["0. No items"] + [f"{i}. {item['name']}" for i, item in enumerate(items, 1)],
+                columns=[str(c) for c in range(capacity + 1)],
+            ))
+
+            c = capacity
+            for i in range(len(items), 0, -1):
+                item = items[i - 1]
+                if table[i][c] != table[i - 1][c]:
+                    st.write(f"Capacity {c} kg: take {item['name']}")
+                    c -= item["weight"]
+                else:
+                    st.write(f"Capacity {c} kg: skip {item['name']}")
+
     brute_result = None
     if len(items) <= 16:
         brute_result = brute_force_loading(items, capacity)
