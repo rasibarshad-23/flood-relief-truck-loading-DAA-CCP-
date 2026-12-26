@@ -1529,11 +1529,11 @@ elif current_page == "Relief Inventory":
         pd.DataFrame(items, columns=["name", "weight", "value"]),
         column_config={
             "name": st.column_config.TextColumn("Supply Item", required=True),
-            "weight": st.column_config.NumberColumn(
-                "Weight (kg)", min_value=1, step=1, required=True
+                        "weight": st.column_config.NumberColumn(
+                "Weight (kg)", min_value=1, max_value=100000, step=1, required=True
             ),
             "value": st.column_config.NumberColumn(
-                "Value", min_value=1, step=1, required=True
+                "Value", min_value=0, max_value=1000000, step=1, required=True
             ),
         },
         hide_index=True,
