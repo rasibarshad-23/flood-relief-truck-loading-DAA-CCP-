@@ -69,3 +69,12 @@ def test_negative_item_value():
 
     with pytest.raises(ValueError):
         dynamic_programming_loading(items, 50)
+
+def test_decimal_weight():
+    with pytest.raises(ValueError):
+        dynamic_programming_loading([{"name": "Food", "weight": 2.5, "value": 50}], 50)
+
+
+def test_decimal_capacity():
+    with pytest.raises(ValueError):
+        dynamic_programming_loading([], 10.5)
