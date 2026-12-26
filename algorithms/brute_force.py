@@ -1,5 +1,10 @@
 def brute_force_loading(items, capacity):
     # Exact 0/1 Knapsack baseline. O(2^n) time and O(n) recursion space.
+    if not isinstance(capacity, int):
+        raise ValueError("Truck capacity must be a whole number.")
+    for item in items:
+        if not isinstance(item["weight"], int) or not isinstance(item["value"], int):
+            raise ValueError("Item weight and value must be whole numbers.")
     if capacity < 0:
         raise ValueError("Truck capacity cannot be negative.")
     for item in items:
