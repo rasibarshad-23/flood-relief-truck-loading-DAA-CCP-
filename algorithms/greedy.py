@@ -9,7 +9,11 @@ def greedy_loading(items, capacity):
     Operation count includes sorting comparisons
     and capacity checks.
     """
-
+    if not isinstance(capacity, int):
+        raise ValueError("Truck capacity must be a whole number.")
+    for item in items:
+        if not isinstance(item["weight"], int) or not isinstance(item["value"], int):
+            raise ValueError("Item weight and value must be whole numbers.")
     if capacity < 0:
         raise ValueError("Truck capacity cannot be negative.")
 
