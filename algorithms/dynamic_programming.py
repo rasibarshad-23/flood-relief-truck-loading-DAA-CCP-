@@ -5,7 +5,11 @@ def dynamic_programming_loading(items, capacity):
 
     Operation count represents the number of DP states evaluated.
     """
-
+    if not isinstance(capacity, int):
+        raise ValueError("Truck capacity must be a whole number.")
+    for item in items:
+        if not isinstance(item["weight"], int) or not isinstance(item["value"], int):
+            raise ValueError("Item weight and value must be whole numbers.")
     if capacity < 0:
         raise ValueError("Truck capacity cannot be negative.")
 
